@@ -1,4 +1,4 @@
-# Browser Game Tutorial: Moving Left, Right, and Jumping
+d# Browser Game Tutorial: Moving Left, Right, and Jumping
 
 Welcome! You now have a working browser game starter with zero external dependencies.
 

@@ -48,7 +48,7 @@ let defeatedCount = 0;
 let gameOver = false;
 let spawnTimer = 0.8;      // Seconds until the next spike spawns
 let enemySpawnTimer = 1.8; // Seconds until the next purple cube guy spawns
-let dogSpawnTimer = 8.0;   // Seconds until the brown dog appears
+let dogSpawnTimer = 1.0;   // Seconds until the brown dog appears
 let mountCooldown = 0;     // Prevents immediately re-mounting right after hopping off
 let invulnerableTimer = 0; // Brief shield after being knocked off the dog
 let restartCooldown = 0;
@@ -113,7 +113,7 @@ function resetGame() {
   gameOver = false;
   spawnTimer = 0.8;
   enemySpawnTimer = 1.8;
-  dogSpawnTimer = 8.0;
+  dogSpawnTimer = 10.5;
   mountCooldown = 0;
   invulnerableTimer = 0;
   restartCooldown = 0;
@@ -145,7 +145,8 @@ const keys = {
   left: false,
   right: false,
   jump: false,
-  down: false
+  down: false,
+  Shift: false
 };
 
 window.addEventListener("keydown", (event) => {
@@ -162,6 +163,9 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "ArrowDown" || event.key === "s" || event.key === "S") {
     event.preventDefault();
     keys.down = true;
+  }
+  if (event.key === "Shift") {
+    keys.Shift = true;
   }
 
   // Allow restarting on Game Over
@@ -187,6 +191,9 @@ window.addEventListener("keyup", (event) => {
   if (event.key === "ArrowDown" || event.key === "s" || event.key === "S") {
     keys.down = false;
   }
+  if (event.key === "Shift") {
+    keys.Shift = false;
+  }
 });
 
 // Clear pressed keys if the browser tab loses focus so the player doesn't get "stuck" moving
@@ -195,6 +202,7 @@ window.addEventListener("blur", () => {
   keys.right = false;
   keys.jump = false;
   keys.down = false;
+  keys.Shift = false;
 });
 
 function handleHazardHit() {
@@ -203,7 +211,7 @@ function handleHazardHit() {
     dog = null;
     dogSpawnTimer = 10.0;
     player.vy = -420;
-    player.onGround = false;
+    player.onGround = false; 
     invulnerableTimer = 1.2;
     return;
   }
@@ -231,6 +239,7 @@ function update(dt) {
   // Remember previous bottom edges before this frame's movement
   const prevBottom = player.y + player.height;
   const prevDogBottom = dog ? dog.y + dog.height : 0;
+  const currentSpeed = keys.Shift ? player.speed * 2 : player.speed;
 
   let direction = 0;
   if (keys.left) direction -= 1;
@@ -284,7 +293,7 @@ function update(dt) {
       player.facing = direction;
     }
 
-    player.vx = direction * player.speed;
+    player.vx = direction * currentSpeed;
     player.x += player.vx * dt;
 
     if (player.x < 0) player.x = 0;
@@ -319,6 +328,15 @@ function update(dt) {
       }
     } else {
       dog.x -= DOG_WALK_SPEED * dt;
+      dog.vy += GRAVITY * dt;
+      dog.y += dog.vy * dt;
+
+      const dogFloorTop = groundY - dog.height;
+      if (dog.y >= dogFloorTop) {
+        dog.y = dogFloorTop;
+        dog.vy = 0;
+        dog.onGround = true;
+      }
 
       // Check if the player jumps onto the brown dog's back
       if (
